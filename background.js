@@ -4,7 +4,7 @@ const DEFAULTS = {
   FilePath: "",
   WatchedFolders: [], // empty = all folders
   DeleteOnRead: true,
-  Exports: {}, // headerMessageId -> exported file path
+  Exports: {}, // headerMessageId -> { dir, name } of the exported file
 };
 
 const folderKey = (folder) => `${folder.accountId}:${folder.path}`;
@@ -29,6 +29,18 @@ function withExports(fn) {
   });
   exportsLock = run.catch(() => {});
   return run;
+}
+
+// Entries are { dir, name }; older builds stored the full path as a string.
+function normalizeEntry(entry) {
+  if (entry && typeof entry === "object" && entry.dir && entry.name) return entry;
+  if (typeof entry === "string") {
+    const i = Math.max(entry.lastIndexOf("/"), entry.lastIndexOf("\\"));
+    if (i > 0 && i < entry.length - 1) {
+      return { dir: entry.slice(0, i), name: entry.slice(i + 1) };
+    }
+  }
+  return null;
 }
 
 // Find the first part of the given content type that has a body.
@@ -59,8 +71,17 @@ async function getBodyText(messageId) {
 }
 
 function safeFileName(subject) {
-  // Subjects can contain characters that are invalid in file names.
-  return subject.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_");
+  const cleaned = (subject || "")
+    .replace(/[\\/:*?"<>|\x00-\x1f]/g, "_")
+    .trim()
+    .slice(0, 100);
+  return cleaned || "no-subject";
+}
+
+let counter = 0;
+function uniqueFileName(subject) {
+  counter = (counter + 1) % 1000;
+  return `${safeFileName(subject)}-${Date.now()}-${counter}.txt`;
 }
 
 async function notify(title, message) {
@@ -86,17 +107,13 @@ async function handleNewMessage(message, settings) {
   }
 
   const body = await getBodyText(message.id);
-  const fileName = `${safeFileName(message.subject)}-${Date.now()}.txt`;
-  const fullPath = await browser.BodyExport.writeTextFile(
-    settings.filePath,
-    fileName,
-    body
-  );
+  const name = uniqueFileName(message.subject);
+  await browser.BodyExport.writeTextFile(settings.filePath, name, body);
 
   // headerMessageId is stable across moves and compaction, unlike message.id.
   if (settings.deleteOnRead && message.headerMessageId) {
     await withExports((exp) => {
-      exp[message.headerMessageId] = fullPath;
+      exp[message.headerMessageId] = { dir: settings.filePath, name };
     });
   }
   // Messages are intentionally left unread after export; the user marking
@@ -140,9 +157,12 @@ browser.messages.onUpdated.addListener(async (message, changed) => {
     const settings = await getSettings();
     if (!settings.deleteOnRead) return;
     await withExports(async (exp) => {
-      const path = exp[message.headerMessageId];
-      if (!path) return;
-      await browser.BodyExport.deleteFile(settings.filePath, path);
+      const entry = normalizeEntry(exp[message.headerMessageId]);
+      if (!entry) {
+        delete exp[message.headerMessageId];
+        return;
+      }
+      await browser.BodyExport.deleteFile(entry.dir, entry.name);
       delete exp[message.headerMessageId];
     });
   } catch (e) {
