@@ -52,7 +52,7 @@ Then install the `.xpi` via `about:addons → ⚙ → Install Add-on From File`.
 > directory or a Forgejo source archive produces a "does not contain a valid
 > manifest" error on install.
 
-## Known pitfalls (kept for future maintainers)
+## Known shortcomings
 
 - `api/schema.json` must be a JSON **array** of namespaces (`[{...}]`). The
   object form makes Gecko throw `json is not iterable` and
