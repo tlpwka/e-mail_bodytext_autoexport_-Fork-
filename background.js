@@ -1,15 +1,11 @@
 "use strict";
 
-const DEFAULTS = { FilePath: "", SubjectTitle: "" };
+const DEFAULTS = { FilePath: "" };
 
 async function getSettings() {
   const stored = await browser.storage.local.get(DEFAULTS);
   return {
     filePath: (stored.FilePath || "").trim(),
-    subjects: (stored.SubjectTitle || "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean),
   };
 }
 
