@@ -1,15 +1,11 @@
 "use strict";
 
-const DEFAULTS = { FilePath: "", SubjectTitle: "" };
+const DEFAULTS = { FilePath: "" };
 
 async function getSettings() {
   const stored = await browser.storage.local.get(DEFAULTS);
   return {
     filePath: (stored.FilePath || "").trim(),
-    subjects: (stored.SubjectTitle || "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean),
   };
 }
 
@@ -58,8 +54,7 @@ async function notify(title, message) {
 }
 
 async function handleMessage(message, settings) {
-  if (message.read) return;
-  if (!settings.subjects.includes(message.subject)) return;
+  if (!settings.filePath) return;
 
   if (!(await browser.BodyExport.dirExists(settings.filePath))) {
     await notify(
@@ -72,13 +67,14 @@ async function handleMessage(message, settings) {
   const body = await getBodyText(message.id);
   const fileName = `${safeFileName(message.subject)}-${Date.now()}.txt`;
   await browser.BodyExport.writeTextFile(settings.filePath, fileName, body);
-  await browser.messages.update(message.id, { read: true });
+  // Messages are intentionally left unread after export.
+  await browser.messages.update(message.id, { read: false });
 }
 
 browser.messages.onNewMailReceived.addListener(async (folder, messageList) => {
   try {
     const settings = await getSettings();
-    if (!settings.subjects.length) return;
+    if (!settings.filePath) return;
 
     let page = messageList;
     while (true) {
