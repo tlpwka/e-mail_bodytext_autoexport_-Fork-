@@ -1,8 +1,0 @@
-{
-  "extensionName": { "message": "E-Mail Bodytext Autoexport" },
-  "extensionDescription": { "message": "Exportiert den Bodytext einer E-Mail mit einem bestimmten Betreff in ein einstellbares Verzeichnis." },
-  "settingsTitle": { "message": "Einstellungen" },
-  "labelFilePath": { "message": "Speicherpfad (z.B. C:\\Windows\\Temp oder /home/user/export). Der Ordner muss existieren!" },
-  "labelSubjectTitle": { "message": "Betreff (Betreff1, Betreff2, Betreff3)" },
-  "dirCheck": { "message": "Der Exportpfad existiert nicht (Anpassen in den Add-on-Einstellungen)!" }
-}
