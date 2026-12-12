@@ -5,25 +5,29 @@
   <title data-i18n="settingsTitle"></title>
   <style>
     body { font: message-box; min-width: 420px; padding: 8px; }
-    label { display: block; margin-top: 12px; font-weight: 600; }
-    input { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 4px; }
-    label.check { display: flex; align-items: center; gap: 6px; }
-    label.check input { width: auto; margin: 0; }
+    label.field { display: block; margin-top: 12px; font-weight: 600; }
+    input[type=text] { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 4px; }
+    .check { display: block; margin-top: 12px; }
+    .hint { opacity: .7; margin: 2px 0 0 22px; }
     #status { margin-top: 12px; min-height: 1.2em; }
     #status.error { color: #c00; }
+    fieldset { margin-top: 16px; }
+    #folders { max-height: 220px; overflow-y: auto; }
+    #folders .acct { font-weight: 600; margin-top: 6px; }
+    #folders label { display: block; white-space: nowrap; }
   </style>
 </head>
 <body>
-  <label for="txtPath" data-i18n="labelFilePath"></label>
+  <label class="field" for="txtPath" data-i18n="labelFilePath"></label>
   <input id="txtPath" type="text">
 
-  <label for="txtFolder" data-i18n="labelFolderName"></label>
-  <input id="txtFolder" type="text" placeholder="Inbox,Archive">
+  <label class="check"><input id="chkDeleteOnRead" type="checkbox"> <span data-i18n="labelDeleteOnRead"></span></label>
 
-  <label class="check">
-    <input id="chkDeleteOnRead" type="checkbox">
-    <span data-i18n="labelDeleteOnRead"></span>
-  </label>
+  <fieldset>
+    <legend data-i18n="labelFolders"></legend>
+    <div class="hint" style="margin-left:0" data-i18n="hintFolders"></div>
+    <div id="folders"></div>
+  </fieldset>
 
   <div id="status"></div>
   <script src="options.js"></script>

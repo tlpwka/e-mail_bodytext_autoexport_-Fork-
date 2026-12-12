@@ -1,21 +1,34 @@
 "use strict";
 
-const DEFAULTS = { FilePath: "", FolderName: "", DeleteOnRead: true };
+const DEFAULTS = {
+  FilePath: "",
+  WatchedFolders: [], // empty = all folders
+  DeleteOnRead: true,
+  Exports: {}, // headerMessageId -> exported file path
+};
 
-// The messaging API has no "marked read" event, so exported messages are
-// checked on a timer.
-const POLL_INTERVAL_MS = 30000;
+const folderKey = (folder) => `${folder.accountId}:${folder.path}`;
 
 async function getSettings() {
-  const stored = await browser.storage.local.get(DEFAULTS);
+  const s = await browser.storage.local.get(DEFAULTS);
   return {
-    filePath: (stored.FilePath || "").trim(),
-    folders: (stored.FolderName || "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean),
-    deleteOnRead: stored.DeleteOnRead !== false,
+    filePath: (s.FilePath || "").trim(),
+    watchedFolders: s.WatchedFolders || [],
+    deleteOnRead: s.DeleteOnRead !== false,
   };
+}
+
+// Serialise read-modify-write access to the Exports map.
+let exportsLock = Promise.resolve();
+function withExports(fn) {
+  const run = exportsLock.then(async () => {
+    const { Exports } = await browser.storage.local.get({ Exports: {} });
+    const result = await fn(Exports);
+    await browser.storage.local.set({ Exports });
+    return result;
+  });
+  exportsLock = run.catch(() => {});
+  return run;
 }
 
 // Find the first part of the given content type that has a body.
@@ -52,25 +65,16 @@ function safeFileName(subject) {
 
 async function notify(title, message) {
   try {
-    await browser.notifications.create({
-      type: "basic",
-      title,
-      message,
-    });
+    await browser.notifications.create({ type: "basic", title, message });
   } catch (e) {
     console.error(title, message, e);
   }
 }
 
-// Remember which exported file belongs to which message so it can be
-// deleted once the user marks the message as read.
-async function rememberExport(messageId, fileName) {
-  const { ExportMap = {} } = await browser.storage.local.get({ ExportMap: {} });
-  ExportMap[String(messageId)] = fileName;
-  await browser.storage.local.set({ ExportMap });
-}
-
-async function handleMessage(message, settings) {
+async function handleNewMessage(message, settings) {
+  // Skip mail that already arrived as read (e.g. synced from the server)
+  // so a re-sync does not export it twice.
+  if (message.read) return;
   if (!settings.filePath) return;
 
   if (!(await browser.BodyExport.dirExists(settings.filePath))) {
@@ -83,50 +87,30 @@ async function handleMessage(message, settings) {
 
   const body = await getBodyText(message.id);
   const fileName = `${safeFileName(message.subject)}-${Date.now()}.txt`;
-  await browser.BodyExport.writeTextFile(settings.filePath, fileName, body);
-  await rememberExport(message.id, fileName);
-  // Messages are intentionally left unread after export.
+  const fullPath = await browser.BodyExport.writeTextFile(
+    settings.filePath,
+    fileName,
+    body
+  );
+
+  // headerMessageId is stable across moves and compaction, unlike message.id.
+  if (settings.deleteOnRead && message.headerMessageId) {
+    await withExports((exp) => {
+      exp[message.headerMessageId] = fullPath;
+    });
+  }
+  // Messages are intentionally left unread after export; the user marking
+  // one read later is what triggers deletion of its file.
   await browser.messages.update(message.id, { read: false });
 }
-
-// Poll tracked messages; delete the exported file of every message that
-// has been marked as read in Thunderbird.
-async function deleteReadExports() {
-  const settings = await getSettings();
-  if (!settings.deleteOnRead || !settings.filePath) return;
-
-  const { ExportMap = {} } = await browser.storage.local.get({ ExportMap: {} });
-  let changed = false;
-  for (const [messageId, fileName] of Object.entries(ExportMap)) {
-    try {
-      const header = await browser.messages.get(Number(messageId));
-      if (header && header.read) {
-        await browser.BodyExport.deleteFile(settings.filePath, fileName);
-        delete ExportMap[messageId];
-        changed = true;
-      }
-    } catch (e) {
-      // The message may have been deleted or moved; keep the mapping and
-      // retry on the next round.
-      console.error("Read-check failed for message", messageId, e);
-    }
-  }
-  if (changed) await browser.storage.local.set({ ExportMap });
-}
-
-setInterval(
-  () => deleteReadExports().catch((e) => console.error("Read-check error", e)),
-  POLL_INTERVAL_MS
-);
 
 browser.messages.onNewMailReceived.addListener(async (folder, messageList) => {
   try {
     const settings = await getSettings();
     if (!settings.filePath) return;
     if (
-      settings.folders.length &&
-      !settings.folders.includes(folder.name) &&
-      !settings.folders.includes(folder.path)
+      settings.watchedFolders.length &&
+      !settings.watchedFolders.includes(folderKey(folder))
     ) {
       return;
     }
@@ -135,7 +119,7 @@ browser.messages.onNewMailReceived.addListener(async (folder, messageList) => {
     while (true) {
       for (const message of page.messages) {
         try {
-          await handleMessage(message, settings);
+          await handleNewMessage(message, settings);
         } catch (e) {
           console.error("Autoexport failed for message", message.id, e);
         }
@@ -146,5 +130,22 @@ browser.messages.onNewMailReceived.addListener(async (folder, messageList) => {
     }
   } catch (e) {
     console.error("Autoexport error", e);
+  }
+});
+
+// Delete the exported file as soon as the user marks the message as read.
+browser.messages.onUpdated.addListener(async (message, changed) => {
+  if (changed.read !== true || !message.headerMessageId) return;
+  try {
+    const settings = await getSettings();
+    if (!settings.deleteOnRead) return;
+    await withExports(async (exp) => {
+      const path = exp[message.headerMessageId];
+      if (!path) return;
+      await browser.BodyExport.deleteFile(settings.filePath, path);
+      delete exp[message.headerMessageId];
+    });
+  } catch (e) {
+    console.error("Delete-on-read failed for", message.headerMessageId, e);
   }
 });
