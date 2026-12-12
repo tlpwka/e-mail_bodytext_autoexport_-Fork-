@@ -71,10 +71,4 @@ Then install the `.xpi` via `about:addons → ⚙ → Install Add-on From File`.
 
 ## Version history
 
-- **2.2** — Merge of the WIP improvements: event-driven delete-on-read,
-  stable `headerMessageId` map keys, collision-proof filenames, MV3-correct
-  folder tree with in-UI error reporting, hardened path guards, array-form
-  schema fix.
-- **2.1** — Fork rebrand (tlpwka), separate add-on ID, delete-on-read,
-  folder filter.
-- **2.0** — Original add-on.
+- **2.2** — First version.
