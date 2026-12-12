@@ -72,7 +72,7 @@ async function handleMessage(message, settings) {
   const body = await getBodyText(message.id);
   const fileName = `${safeFileName(message.subject)}-${Date.now()}.txt`;
   await browser.BodyExport.writeTextFile(settings.filePath, fileName, body);
-  await browser.messages.update(message.id, { read: true });
+  // Messages are intentionally left unread after export.
 }
 
 browser.messages.onNewMailReceived.addListener(async (folder, messageList) => {
