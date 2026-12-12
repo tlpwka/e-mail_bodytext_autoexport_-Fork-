@@ -1,35 +1,37 @@
-{
-  "namespace": "BodyExport",
-  "functions": [
-    {
-      "name": "dirExists",
-      "type": "function",
-      "async": true,
-      "description": "Returns true if the given path exists and is a directory.",
-      "parameters": [
-        { "name": "path", "type": "string" }
-      ]
-    },
-    {
-      "name": "writeTextFile",
-      "type": "function",
-      "async": true,
-      "description": "Writes UTF-8 text to <dir>/<fileName>. Returns the full path written.",
-      "parameters": [
-        { "name": "dir", "type": "string" },
-        { "name": "fileName", "type": "string" },
-        { "name": "text", "type": "string" }
-      ]
-    },
-    {
-      "name": "deleteFile",
-      "type": "function",
-      "async": true,
-      "description": "Deletes <dir>/<fileName> if it exists. Succeeds silently if it does not exist.",
-      "parameters": [
-        { "name": "dir", "type": "string" },
-        { "name": "fileName", "type": "string" }
-      ]
-    }
-  ]
-}
+[
+  {
+    "namespace": "BodyExport",
+    "functions": [
+      {
+        "name": "dirExists",
+        "type": "function",
+        "async": true,
+        "description": "Returns true if the given path exists and is a directory.",
+        "parameters": [
+          { "name": "path", "type": "string" }
+        ]
+      },
+      {
+        "name": "writeTextFile",
+        "type": "function",
+        "async": true,
+        "description": "Writes UTF-8 text to <dir>/<fileName>. Returns the full path written.",
+        "parameters": [
+          { "name": "dir", "type": "string" },
+          { "name": "fileName", "type": "string" },
+          { "name": "text", "type": "string" }
+        ]
+      },
+      {
+        "name": "deleteFile",
+        "type": "function",
+        "async": true,
+        "description": "Deletes <dir>/<fileName> if it exists. Succeeds silently if it does not exist.",
+        "parameters": [
+          { "name": "dir", "type": "string" },
+          { "name": "fileName", "type": "string" }
+        ]
+      }
+    ]
+  }
+]
