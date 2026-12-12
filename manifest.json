@@ -9,7 +9,8 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "export_text_body_fork@tlpwka.github.io",
-      "strict_min_version": "128.0"
+      "strict_min_version": "128.0",
+      "strict_max_version": "140.*"
     }
   },
   "permissions": [
