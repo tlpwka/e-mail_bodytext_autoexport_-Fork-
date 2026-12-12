@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "E-Mail Bodytext Autoexport (Fork)",
-  "version": "2.1",
+  "version": "2.2",
   "description": "__MSG_extensionDescription__",
   "author": "tlpwka",
   "homepage_url": "https://github.com/tlpwka/export_text_body",

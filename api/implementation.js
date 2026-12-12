@@ -1,5 +1,23 @@
-/* global ExtensionAPI, IOUtils, PathUtils */
+/* global ExtensionAPI, IOUtils, PathUtils, ChromeUtils */
 "use strict";
+
+var { ExtensionUtils } = ChromeUtils.importESModule(
+  "resource://gre/modules/ExtensionUtils.sys.mjs"
+);
+const { ExtensionError } = ExtensionUtils;
+
+// Only a bare file name is accepted, so nothing can escape the export directory.
+function checkArgs(dir, fileName) {
+  if (!dir) throw new ExtensionError("dir must not be empty");
+  if (
+    !fileName ||
+    fileName === "." ||
+    fileName === ".." ||
+    /[\\/\x00]/.test(fileName)
+  ) {
+    throw new ExtensionError("fileName must be a plain file name");
+  }
+}
 
 this.BodyExport = class extends ExtensionAPI {
   getAPI(context) {
@@ -16,22 +34,16 @@ this.BodyExport = class extends ExtensionAPI {
         },
 
         async writeTextFile(dir, fileName, text) {
-          // fileName is a bare name; refuse anything that tries to leave the directory.
-          if (!dir || /[\\/]/.test(fileName)) {
-            throw new ExtensionError("fileName must not contain path separators");
-          }
+          checkArgs(dir, fileName);
           const fullPath = PathUtils.join(dir, fileName);
           await IOUtils.writeUTF8(fullPath, text);
           return fullPath;
         },
 
         async deleteFile(dir, fileName) {
-          // Same guard as writeTextFile: bare names only.
-          if (!dir || /[\\/]/.test(fileName)) {
-            throw new ExtensionError("fileName must not contain path separators");
-          }
+          checkArgs(dir, fileName);
           const fullPath = PathUtils.join(dir, fileName);
-          await IOUtils.remove(fullPath, { ignoreAbsent: true });
+          await IOUtils.remove(fullPath, { ignoreAbsent: true, recursive: false });
           return fullPath;
         },
       },

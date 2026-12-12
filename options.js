@@ -11,6 +11,14 @@ for (const el of document.querySelectorAll("[data-i18n]")) {
 
 const folderKey = (f) => `${f.accountId}:${f.path}`;
 
+function showFolderError(text) {
+  const div = document.createElement("div");
+  div.className = "error";
+  div.style.color = "#c00";
+  div.textContent = text;
+  foldersDiv.append(div);
+}
+
 async function saveFolders() {
   const keys = [...foldersDiv.querySelectorAll("input:checked")].map(
     (i) => i.dataset.key
@@ -18,39 +26,59 @@ async function saveFolders() {
   await browser.storage.local.set({ WatchedFolders: keys });
 }
 
-async function addFolders(folders, depth, selected) {
-  for (const f of folders) {
-    const label = document.createElement("label");
-    label.style.paddingLeft = `${depth * 16}px`;
-    const box = document.createElement("input");
-    box.type = "checkbox";
-    box.dataset.key = folderKey(f);
-    box.checked = selected.includes(box.dataset.key);
-    box.addEventListener("change", saveFolders);
-    label.append(box, " ", f.name);
-    foldersDiv.append(label);
+async function addFolder(folder, depth, selected) {
+  const label = document.createElement("label");
+  label.style.paddingLeft = `${depth * 16}px`;
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.dataset.key = folderKey(folder);
+  box.checked = selected.includes(box.dataset.key);
+  box.addEventListener("change", saveFolders);
+  label.append(box, " ", folder.name);
+  foldersDiv.append(label);
 
-    const children =
-      f.subFolders ?? (await browser.folders.getSubFolders(f, false));
-    await addFolders(children, depth + 1, selected);
+  // Real Folder objects never carry subFolders; children must be fetched
+  // one level at a time, then we recurse into each child.
+  let children = [];
+  try {
+    children = await browser.folders.getSubFolders(folder.id ?? folder, false);
+  } catch (e) {
+    console.error("Could not list subfolders of", folder.path, e);
+  }
+  for (const child of children) {
+    await addFolder(child, depth + 1, selected);
   }
 }
 
 async function buildFolderList(selected) {
   foldersDiv.textContent = "";
-  for (const account of await browser.accounts.list()) {
+  let accounts = [];
+  try {
+    accounts = await browser.accounts.list();
+  } catch (e) {
+    console.error("accounts.list failed", e);
+    showFolderError(`accounts.list: ${e.message}`);
+    return;
+  }
+
+  for (const account of accounts) {
     const head = document.createElement("div");
     head.className = "acct";
     head.textContent = account.name;
     foldersDiv.append(head);
+
     try {
-      const subs = await browser.folders.getSubFolders(
-        account.rootFolder || account,
-        true
-      );
-      await addFolders(subs, 1, selected);
+      // Manifest V3: accounts expose rootFolder; account.folders may be absent.
+      const root = account.rootFolder;
+      const tops = root
+        ? await browser.folders.getSubFolders(root.id ?? root, false)
+        : account.folders || [];
+      for (const top of tops) {
+        await addFolder(top, 1, selected);
+      }
     } catch (e) {
       console.error("Could not list folders for", account.name, e);
+      showFolderError(`${account.name}: ${e.message}`);
     }
   }
 }
