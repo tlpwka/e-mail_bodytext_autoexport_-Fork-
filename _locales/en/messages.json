@@ -1,6 +1,6 @@
 {
-  "extensionName": { "message": "E-Mail Bodytext Autoexport" },
-  "extensionDescription": { "message": "Exports the bodytext of new E-Mails into a configurable directory, optionally limited to specific folders. Exported files are removed when the E-Mail is marked as read." },
+  "extensionName": { "message": "E-Mail Bodytext Autoexport (Fork)" },
+  "extensionDescription": { "message": "Fork of Sebastian Rastberger's add-on. Exports the bodytext of new E-Mails into a configurable directory, optionally limited to specific folders. Exported files are removed when the E-Mail is marked as read." },
   "settingsTitle": { "message": "Settings" },
   "labelFilePath": { "message": "Save path (e.g. C:\\Windows\\Temp or /home/user/export). The folder must exist!" },
   "labelDeleteOnRead": { "message": "Delete the exported file when the E-Mail is marked as read in Thunderbird" },

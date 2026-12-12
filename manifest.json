@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "E-Mail Bodytext Autoexport",
+  "name": "E-Mail Bodytext Autoexport (Fork)",
   "version": "2.1",
   "description": "__MSG_extensionDescription__",
-  "author": "Sebastian Rastberger",
-  "homepage_url": "http://sebrasoft.ch",
+  "author": "tlpwka",
+  "homepage_url": "https://github.com/tlpwka/export_text_body",
   "default_locale": "en",
   "browser_specific_settings": {
     "gecko": {
-      "id": "E-Mail_Bodytext_Autoexport@sebrasoft.ch",
+      "id": "export_text_body_fork@tlpwka.github.io",
       "strict_min_version": "128.0"
     }
   },
@@ -25,7 +25,7 @@
   },
   "options_ui": {
     "page": "options.html",
-    "open_in_tab": true
+    "open_in_tab": false
   },
   "experiment_apis": {
     "BodyExport": {
