@@ -16,7 +16,7 @@
     "messagesRead",
     "messagesUpdate",
     "accountsRead",
-    "folders",
+    "accountsFolders",
     "storage",
     "notifications"
   ],
