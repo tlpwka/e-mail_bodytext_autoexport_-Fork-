@@ -1,0 +1,8 @@
+{
+  "extensionName": { "message": "E-Mail Bodytext Autoexport" },
+  "extensionDescription": { "message": "Extracts the bodytext from an E-Mail with a specific subject into a configurable directory." },
+  "settingsTitle": { "message": "Settings" },
+  "labelFilePath": { "message": "Save path (e.g. C:\\Windows\\Temp or /home/user/export). The folder must exist!" },
+  "labelSubjectTitle": { "message": "Subject (Subject1, Subject2, Subject3)" },
+  "dirCheck": { "message": "Export path does not exist (change it in the add-on settings)!" }
+}
