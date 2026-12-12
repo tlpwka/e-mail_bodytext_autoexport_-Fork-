@@ -7,6 +7,8 @@
     body { font: message-box; min-width: 420px; padding: 8px; }
     label { display: block; margin-top: 12px; font-weight: 600; }
     input { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 4px; }
+    label.check { display: flex; align-items: center; gap: 6px; }
+    label.check input { width: auto; margin: 0; }
     #status { margin-top: 12px; min-height: 1.2em; }
     #status.error { color: #c00; }
   </style>
@@ -15,8 +17,13 @@
   <label for="txtPath" data-i18n="labelFilePath"></label>
   <input id="txtPath" type="text">
 
-  <label for="txtSubject" data-i18n="labelSubjectTitle"></label>
-  <input id="txtSubject" type="text" placeholder="Subject1,Subject2">
+  <label for="txtFolder" data-i18n="labelFolderName"></label>
+  <input id="txtFolder" type="text" placeholder="Inbox,Archive">
+
+  <label class="check">
+    <input id="chkDeleteOnRead" type="checkbox">
+    <span data-i18n="labelDeleteOnRead"></span>
+  </label>
 
   <div id="status"></div>
   <script src="options.js"></script>

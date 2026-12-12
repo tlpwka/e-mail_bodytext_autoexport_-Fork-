@@ -1,8 +1,9 @@
 {
   "extensionName": { "message": "E-Mail Bodytext Autoexport" },
-  "extensionDescription": { "message": "Extracts the bodytext from an E-Mail with a specific subject into a configurable directory." },
+  "extensionDescription": { "message": "Exports the bodytext of new E-Mails into a configurable directory, optionally limited to specific folders. Exported files are removed when the E-Mail is marked as read." },
   "settingsTitle": { "message": "Settings" },
   "labelFilePath": { "message": "Save path (e.g. C:\\Windows\\Temp or /home/user/export). The folder must exist!" },
-  "labelSubjectTitle": { "message": "Subject (Subject1, Subject2, Subject3)" },
+  "labelFolderName": { "message": "Only export from these folders (folder names, comma-separated; empty = all folders)" },
+  "labelDeleteOnRead": { "message": "Delete the exported file when the E-Mail is marked as read in Thunderbird" },
   "dirCheck": { "message": "Export path does not exist (change it in the add-on settings)!" }
 }

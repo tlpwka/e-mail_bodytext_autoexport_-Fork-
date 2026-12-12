@@ -1,7 +1,8 @@
 "use strict";
 
 const pathInput = document.getElementById("txtPath");
-const subjectInput = document.getElementById("txtSubject");
+const folderInput = document.getElementById("txtFolder");
+const deleteCheck = document.getElementById("chkDeleteOnRead");
 const status = document.getElementById("status");
 
 for (const el of document.querySelectorAll("[data-i18n]")) {
@@ -9,9 +10,10 @@ for (const el of document.querySelectorAll("[data-i18n]")) {
 }
 
 async function load() {
-  const s = await browser.storage.local.get({ FilePath: "", SubjectTitle: "" });
+  const s = await browser.storage.local.get({ FilePath: "", FolderName: "", DeleteOnRead: true });
   pathInput.value = s.FilePath;
-  subjectInput.value = s.SubjectTitle;
+  folderInput.value = s.FolderName;
+  deleteCheck.checked = s.DeleteOnRead !== false;
 }
 
 async function checkPath() {
@@ -30,8 +32,12 @@ pathInput.addEventListener("change", async () => {
   await checkPath();
 });
 
-subjectInput.addEventListener("change", async () => {
-  await browser.storage.local.set({ SubjectTitle: subjectInput.value });
+folderInput.addEventListener("change", async () => {
+  await browser.storage.local.set({ FolderName: folderInput.value });
+});
+
+deleteCheck.addEventListener("change", async () => {
+  await browser.storage.local.set({ DeleteOnRead: deleteCheck.checked });
 });
 
 load().then(checkPath);
