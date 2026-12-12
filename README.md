@@ -78,7 +78,3 @@ Then install the `.xpi` via `about:addons → ⚙ → Install Add-on From File`.
 - **2.1** — Fork rebrand (tlpwka), separate add-on ID, delete-on-read,
   folder filter.
 - **2.0** — Original add-on.
-
-## Author
-
-tlpwka — <https://github.com/tlpwka/export_text_body>
