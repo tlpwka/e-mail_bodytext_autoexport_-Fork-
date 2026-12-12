@@ -12,12 +12,13 @@ completely independently of the original (separate add-on ID).
 
 - **Auto-export**: every newly arriving e-mail's body is written as a plain
   text file (`<subject>-<timestamp>.txt`, HTML messages converted to text).
-  No subject filtering — all mail is exported.
+  No subject filtering — all e-mails are exported.
 - **Messages stay unread**: exported messages are explicitly set back to
-  unread, so your unread count stays meaningful.
+  unread.
+  - ToDo: add setting
 - **Delete on read**: when you mark an exported e-mail as read in Thunderbird,
   its exported file is deleted immediately (event-driven, no polling).
-  Can be disabled in the settings.
+  - ToDo: add setting (fix it)
 - **Folder filter**: optionally restrict exporting to selected folders via a
   checkbox tree (all accounts, all subfolders). Leave everything unchecked to
   export from every folder.
