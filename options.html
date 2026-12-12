@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title data-i18n="settingsTitle"></title>
+  <style>
+    body { font: message-box; min-width: 420px; padding: 8px; }
+    label { display: block; margin-top: 12px; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 4px; }
+    #status { margin-top: 12px; min-height: 1.2em; }
+    #status.error { color: #c00; }
+  </style>
+</head>
+<body>
+  <label for="txtPath" data-i18n="labelFilePath"></label>
+  <input id="txtPath" type="text">
+
+  <label for="txtSubject" data-i18n="labelSubjectTitle"></label>
+  <input id="txtSubject" type="text" placeholder="Subject1,Subject2">
+
+  <div id="status"></div>
+  <script src="options.js"></script>
+</body>
+</html>

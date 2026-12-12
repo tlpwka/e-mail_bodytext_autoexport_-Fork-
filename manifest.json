@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "E-Mail Bodytext Autoexport",
+  "version": "2.0",
+  "description": "__MSG_extensionDescription__",
+  "author": "Sebastian Rastberger",
+  "homepage_url": "http://sebrasoft.ch",
+  "default_locale": "en",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "E-Mail_Bodytext_Autoexport@sebrasoft.ch",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": [
+    "messagesRead",
+    "messagesUpdate",
+    "accountsRead",
+    "storage",
+    "notifications"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "experiment_apis": {
+    "BodyExport": {
+      "schema": "api/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["BodyExport"]],
+        "script": "api/implementation.js"
+      }
+    }
+  }
+}
