@@ -24,9 +24,6 @@ completely independently of the original (separate add-on ID).
 
 ## Settings
 
-Open via the add-on card in `about:addons`: click the **⚙ (wrench) button →
-Options**.
-
 | Setting | Description |
 |---|---|
 | Save path | Directory the `.txt` files are written to. Must exist. |
