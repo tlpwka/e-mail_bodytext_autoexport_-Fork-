@@ -54,8 +54,7 @@ async function notify(title, message) {
 }
 
 async function handleMessage(message, settings) {
-  if (message.read) return;
-  if (!settings.subjects.includes(message.subject)) return;
+  if (!settings.filePath) return;
 
   if (!(await browser.BodyExport.dirExists(settings.filePath))) {
     await notify(
