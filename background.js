@@ -74,7 +74,7 @@ async function handleMessage(message, settings) {
 browser.messages.onNewMailReceived.addListener(async (folder, messageList) => {
   try {
     const settings = await getSettings();
-    if (!settings.subjects.length) return;
+    if (!settings.filePath) return;
 
     let page = messageList;
     while (true) {
