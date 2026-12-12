@@ -10,7 +10,7 @@
     "gecko": {
       "id": "export_text_body_fork@tlpwka.github.io",
       "strict_min_version": "128.0",
-      "strict_max_version": "140.*"
+      "strict_max_version": "150.*"
     }
   },
   "permissions": [
