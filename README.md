@@ -41,7 +41,7 @@ Edition or Nightly** with `xpinstall.signatures.required = false` set in
 ```bash
 git clone -b main http://192.168.1.98:3002/forgejo_user/export_text_body
 cd export_text_body
-zip -r ../export_text_body-fork-v2.2.xpi .
+zip -r ../export_text_body-fork-v2.3.xpi .
 ```
 
 Then install the `.xpi` via `about:addons → ⚙ → Install Add-on From File`.
@@ -63,11 +63,13 @@ Then install the `.xpi` via `about:addons → ⚙ → Install Add-on From File`.
 
 ## Requirements
 
-- Thunderbird (Betterbird) 128 or newer — Developer Edition/Nightly for
+- Thunderbird (Betterbird) 128 up to 155 — Developer Edition/Nightly for
   unsigned installs
 - Permissions used: `messagesRead`, `messagesUpdate`, `accountsRead`,
   `accountsFolders`, `storage`, `notifications`
 
 ## Version history
 
+- **2.3** — Add-on version bumped to 2.3; supported Thunderbird range widened
+  to 128–155 (`strict_max_version` 155.*).
 - **2.2** — First version.
