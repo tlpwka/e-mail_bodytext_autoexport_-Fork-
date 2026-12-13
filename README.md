@@ -70,4 +70,5 @@ Then install the `.xpi` via `about:addons → ⚙ → Install Add-on From File`.
 
 ## Version history
 
+- **2.3** — Current version.
 - **2.2** — First version.
