@@ -121,7 +121,7 @@ async function handleNewMessage(message, settings) {
   }
 
   const body = await getBodyText(message.id);
-  const name = uniqueFileName(message.subject);
+  const name = await uniqueFileName(message.subject, settings.filePath);
   await browser.BodyExport.writeTextFile(settings.filePath, name, body);
 
   // headerMessageId is stable across moves and compaction, unlike message.id.
