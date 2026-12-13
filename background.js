@@ -78,10 +78,24 @@ function safeFileName(subject) {
   return cleaned || "no-subject";
 }
 
-let counter = 0;
-function uniqueFileName(subject) {
-  counter = (counter + 1) % 1000;
-  return `${safeFileName(subject)}-${Date.now()}-${counter}.txt`;
+function timestampPrefix(d) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(
+    d.getHours()
+  )}${p(d.getMinutes())}`;
+}
+
+// <YYYYMMDDHHMM>-<subject>.txt; a -2, -3, ... suffix is appended only when
+// a file with that name already exists in the export directory.
+async function uniqueFileName(subject, dir) {
+  const base = `${timestampPrefix(new Date())}-${safeFileName(subject)}`;
+  let name = `${base}.txt`;
+  let n = 2;
+  while (await browser.BodyExport.fileExists(dir, name)) {
+    name = `${base}-${n}.txt`;
+    n++;
+  }
+  return name;
 }
 
 async function notify(title, message) {
