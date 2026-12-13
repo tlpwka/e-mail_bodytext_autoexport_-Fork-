@@ -12,6 +12,16 @@
         ]
       },
       {
+        "name": "fileExists",
+        "type": "function",
+        "async": true,
+        "description": "Returns true if <dir>/<fileName> exists and is a file.",
+        "parameters": [
+          { "name": "dir", "type": "string" },
+          { "name": "fileName", "type": "string" }
+        ]
+      },
+      {
         "name": "writeTextFile",
         "type": "function",
         "async": true,
