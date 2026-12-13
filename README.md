@@ -70,5 +70,6 @@ Then install the `.xpi` via `about:addons → ⚙ → Install Add-on From File`.
 
 ## Version history
 
-- **2.3** — Current version.
+- **2.3** — Add-on version bumped to 2.3; supported Thunderbird range widened
+  to 128–155 (`strict_max_version` 155.*).
 - **2.2** — First version.
