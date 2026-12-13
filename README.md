@@ -11,7 +11,8 @@ completely independently of the original (separate add-on ID).
 ## Features
 
 - **Auto-export**: every newly arriving e-mail's body is written as a plain
-  text file (`<subject>-<timestamp>.txt`, HTML messages converted to text).
+  text file named `<YYYYMMDDHHMM>-<subject>[-N].txt` (local time; `-N` only
+  when a same-minute file already exists, HTML messages converted to text).
   No subject filtering — all e-mails are exported.
 - **Messages stay unread**: exported messages are explicitly set back to
   unread.

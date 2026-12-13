@@ -33,6 +33,16 @@ this.BodyExport = class extends ExtensionAPI {
           }
         },
 
+        async fileExists(dir, fileName) {
+          checkArgs(dir, fileName);
+          try {
+            const info = await IOUtils.stat(PathUtils.join(dir, fileName));
+            return info.type === "file";
+          } catch (e) {
+            return false;
+          }
+        },
+
         async writeTextFile(dir, fileName, text) {
           checkArgs(dir, fileName);
           const fullPath = PathUtils.join(dir, fileName);
