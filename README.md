@@ -41,7 +41,7 @@ Edition or Nightly** with `xpinstall.signatures.required = false` set in
 ```bash
 git clone -b main http://192.168.1.98:3002/forgejo_user/export_text_body
 cd export_text_body
-zip -r ../export_text_body-fork-v2.2.xpi .
+zip -r ../export_text_body-fork-v2.3.xpi .
 ```
 
 Then install the `.xpi` via `about:addons → ⚙ → Install Add-on From File`.
