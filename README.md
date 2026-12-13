@@ -63,7 +63,7 @@ Then install the `.xpi` via `about:addons → ⚙ → Install Add-on From File`.
 
 ## Requirements
 
-- Thunderbird (Betterbird) 128 or newer — Developer Edition/Nightly for
+- Thunderbird (Betterbird) 128 up to 155 — Developer Edition/Nightly for
   unsigned installs
 - Permissions used: `messagesRead`, `messagesUpdate`, `accountsRead`,
   `accountsFolders`, `storage`, `notifications`
