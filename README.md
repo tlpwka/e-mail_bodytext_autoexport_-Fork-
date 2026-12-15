@@ -19,6 +19,7 @@ completely independently of the original (separate add-on ID).
   - ToDo: add setting
 - **Delete on read**: when you mark an exported e-mail as read in Thunderbird,
   its exported file is deleted immediately (event-driven, no polling).
+  Deleted e-mails are cleaned up too, whether or not they were ever read.
   - ToDo: add setting (fix it)
 - **Folder filter**: optionally restrict exporting to selected folders via a
   checkbox tree (all accounts, all subfolders). Leave everything unchecked to
