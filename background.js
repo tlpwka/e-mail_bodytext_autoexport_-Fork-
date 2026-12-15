@@ -164,22 +164,46 @@ browser.messages.onNewMailReceived.addListener(async (folder, messageList) => {
   }
 });
 
+// Delete the exported file belonging to a message and forget its entry.
+async function deleteExport(message, what) {
+  if (!message.headerMessageId) return;
+  await withExports(async (exp) => {
+    const entry = normalizeEntry(exp[message.headerMessageId]);
+    if (!entry) {
+      delete exp[message.headerMessageId];
+      return;
+    }
+    await browser.BodyExport.deleteFile(entry.dir, entry.name);
+    delete exp[message.headerMessageId];
+  });
+}
+
 // Delete the exported file as soon as the user marks the message as read.
 browser.messages.onUpdated.addListener(async (message, changed) => {
-  if (changed.read !== true || !message.headerMessageId) return;
+  if (changed.read !== true) return;
   try {
     const settings = await getSettings();
     if (!settings.deleteOnRead) return;
-    await withExports(async (exp) => {
-      const entry = normalizeEntry(exp[message.headerMessageId]);
-      if (!entry) {
-        delete exp[message.headerMessageId];
-        return;
-      }
-      await browser.BodyExport.deleteFile(entry.dir, entry.name);
-      delete exp[message.headerMessageId];
-    });
+    await deleteExport(message, "read");
   } catch (e) {
     console.error("Delete-on-read failed for", message.headerMessageId, e);
+  }
+});
+
+// A deleted message may never have been marked read, so onUpdated never
+// fires for it; delete its exported file here instead.
+browser.messages.onDeleted.addListener(async (deletedMessages) => {
+  try {
+    const settings = await getSettings();
+    if (!settings.deleteOnRead) return;
+    for (const message of deletedMessages) {
+      try {
+        await deleteExport(message, "deleted");
+      } catch (e) {
+        console.error("Delete-on-delete failed for", message.headerMessageId, e);
+      }
+    }
+  } catch (e) {
+    console.error("Delete-on-delete failed", e);
   }
 });
